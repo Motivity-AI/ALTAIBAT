@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-color="green" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f6b46">
+<title>دليل نظام الطيبات v6</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%232f9e63'/%3E%3Ctext x='256' y='360' font-size='300' text-anchor='middle'%3E🥗%3C/text%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ====== Base ====== */
+:root{
+  --bg:#f6f8f4;--card:#fff;--text:#1d2a21;--muted:#5b6b60;
+  --border:#e3e8e1;--danger:#a8392a;
+  --warn-bg:#fff4e5;--warn-border:#ffcc80;--warn-text:#7a4a00;
+  --chip-red:#fdeee9;--chip-red-t:#a8392a;
+  --overlay:rgba(0,0,0,.45);
+  --primary:#2f9e63;--primary-dark:#1f6b46;
+  --chip-bg:#eaf6ee;--chip-gold:#fdf5e3;--chip-gold-t:#8a6a1f;
+}
+[data-theme="dark"]{
+  --bg:#0f1512;--card:#182220;--text:#e4ece7;--muted:#93a69b;
+  --border:#2a3835;--danger:#ff8a7a;
+  --warn-bg:#2a1f0a;--warn-border:#7a5a1a;--warn-text:#ffd28a;
+  --chip-red:#3a1e1a;--chip-red-t:#ff9a8a;
+  --overlay:rgba(0,0,0,.7);
+  --primary:#3cb371;--primary-dark:#2f9e63;
+  --chip-bg:#1e3a2a;--chip-gold:#3a2f1a;--chip-gold-t:#e0c07a;
+}
+/* ====== Blue ====== */
+[data-color="blue"][data-theme="light"]{
+  --primary:#2c7fb8;--primary-dark:#1a4f76;
+  --chip-bg:#e6f0f8;--chip-gold:#e6f0f8;--chip-gold-t:#1a4f76;
+}
+[data-color="blue"][data-theme="dark"]{
+  --primary:#5aa8e0;--primary-dark:#2c7fb8;
+  --chip-bg:#1a2f3e;--chip-gold:#1a2f3e;--chip-gold-t:#a8d8f0;
+}
+/* ====== Brown ====== */
+[data-color="brown"][data-theme="light"]{
+  --primary:#b8763a;--primary-dark:#7a4a1a;
+  --chip-bg:#f6efe6;--chip-gold:#f6efe6;--chip-gold-t:#7a4a1a;
+}
+[data-color="brown"][data-theme="dark"]{
+  --primary:#d99a5b;--primary-dark:#b8763a;
+  --chip-bg:#3a2a1a;--chip-gold:#3a2a1a;--chip-gold-t:#e6c89a;
+}
+/* ====== Layout ====== */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.8;
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;
+  transition:background .25s,color .25s}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:32px 0 26px}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{margin:0 0 6px;font-size:1.9rem}
+header p{margin:0;opacity:.92;font-size:.95rem}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.icon-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.15rem;
+  cursor:pointer;transition:.2s;display:grid;place-items:center;position:relative}
+.icon-btn:hover{background:rgba(255,255,255,.28)}
+.icon-btn.on{background:#fff;color:var(--primary-dark)}
+.icon-btn .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ff5b3d;border-radius:50%}
+nav{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);z-index:20}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--text);
+  border-radius:999px;padding:8px 18px;cursor:pointer;font-size:.95rem;
+  font-family:inherit;transition:.2s;white-space:nowrap}
+.tab:hover{background:var(--chip-bg)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+section{display:none;padding:26px 0 44px}
+section.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-size:1.35rem;color:var(--primary-dark);margin:0 0 6px}
+.sub{color:var(--muted);font-size:.92rem;margin:0 0 18px}
+h3.grp{font-size:1.05rem;margin:22px 0 8px;padding-right:10px;border-right:4px solid var(--primary)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.03);position:relative}
+.card h4{margin:0 0 8px;font-size:1.02rem;color:var(--primary-dark)}
+/* ====== Recipe image ====== */
+.recipe-img{height:150px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#e8ede8,#d8e2d8)}
+.recipe-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.recipe-img .emoji{font-size:66px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25));position:relative;z-index:1}
+.recipe-img .img-src{position:absolute;bottom:4px;right:6px;font-size:9px;color:#fff;
+  background:rgba(0,0,0,.5);padding:1px 6px;border-radius:8px;z-index:3}
+/* ====== Lists ====== */
+ul.clean{margin:0;padding-inline-start:20px}
+ul.clean li{margin-bottom:5px;font-size:.93rem}
+ul.no{margin:0;padding-inline-start:20px}
+ul.no li{margin-bottom:5px;font-size:.93rem;color:var(--danger)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:var(--chip-bg);color:var(--primary-dark);border-radius:999px;padding:2px 12px;font-size:.78rem}
+.chip.red{background:var(--chip-red);color:var(--chip-red-t)}
+.chip.gold{background:var(--chip-gold);color:var(--chip-gold-t)}
+/* ====== Forms ====== */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+input[type=search],input[type=number],input[type=time],select,textarea{
+  padding:10px 14px;border:1px solid var(--border);border-radius:10px;
+  font-family:inherit;font-size:.93rem;background:var(--card);color:var(--text)}
+input[type=search]{flex:1 1 220px}
+textarea{width:100%;min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);border-color:var(--primary)}
+.btn{border:0;background:var(--primary);color:#fff;border-radius:10px;padding:10px 18px;
+  cursor:pointer;font-family:inherit;font-size:.92rem;transition:.2s;white-space:nowrap}
+.btn:hover{background:var(--primary-dark)}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--chip-bg)}
+.btn.small{padding:7px 14px;font-size:.85rem}
+.star-btn{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.9);border:0;
+  cursor:pointer;font-size:1.3rem;line-height:1;opacity:.5;transition:.2s;
+  width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:4}
+.star-btn:hover{opacity:.9;transform:scale(1.1)}
+.star-btn.on{opacity:1;color:#f5b301;background:#fff8e0}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--primary);font-weight:600;font-size:.92rem;user-select:none}
+ol.steps{padding-inline-start:20px;margin:8px 0 0}
+ol.steps li{font-size:.92rem;margin-bottom:4px}
+/* ====== Table ====== */
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:.9rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
+th{background:var(--chip-bg);color:var(--primary-dark);font-weight:600}
+tr:last-child td{border-bottom:0}
+td select{width:100%;padding:6px 8px;font-size:.85rem}
+/* ====== Notices ====== */
+.warn{background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text);
+  border-radius:12px;padding:14px 16px;margin:18px 0;font-size:.92rem}
+.note{background:var(--chip-bg);border-right:4px solid var(--primary);border-radius:10px;
+  padding:12px 14px;font-size:.9rem;margin-top:14px}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+.counter{font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.form-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.form-row label{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted);
+  min-width:140px;flex:1 1 140px}
+.form-row input,.form-row select{width:100%}
+.result-box{background:linear-gradient(135deg,var(--chip-bg),var(--card));
+  border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:16px}
+.result-box .big{font-size:2rem;color:var(--primary-dark);font-weight:700;line-height:1.2}
+.result-box .lbl{font-size:.85rem;color:var(--muted)}
+/* ====== Toast ====== */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--primary-dark);color:#fff;padding:10px 22px;border-radius:999px;
+  font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  z-index:100;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ====== Modals ====== */
+.modal{display:none;position:fixed;inset:0;background:var(--overlay);z-index:200;
+  align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal-content{background:var(--card);color:var(--text);border-radius:16px;
+  padding:24px;max-width:480px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35);
+  max-height:90vh;overflow:auto}
+.modal-content h3{margin:0 0 10px;color:var(--primary-dark)}
+.modal-content p{font-size:.9rem;color:var(--muted);margin:0 0 14px}
+.modal-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.color-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.color-opt{border:2px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;
+  text-align:center;transition:.2s;background:var(--card)}
+.color-opt:hover{border-color:var(--primary)}
+.color-opt.sel{border-color:var(--primary);background:var(--chip-bg)}
+.color-opt .sw{width:40px;height:40px;border-radius:50%;margin:0 auto 6px}
+/* ====== Chart ====== */
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px;overflow-x:auto}
+.chart-svg{width:100%;height:auto;min-height:280px;display:block}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--chip-bg);border-radius:12px;padding:14px;text-align:center}
+.stat .v{font-size:1.6rem;font-weight:700;color:var(--primary-dark);line-height:1}
+.stat .l{font-size:.8rem;color:var(--muted);margin-top:4px}
+/* ====== Ratings ====== */
+.rating-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
+.rating-stars{color:#f5b301;font-size:1rem;letter-spacing:1px}
+.rating-count{cursor:pointer}
+.rating-count:hover{color:var(--primary)}
+.rate-input-stars{display:flex;gap:4px;font-size:2rem;cursor:pointer;user-select:none;margin:10px 0}
+.rate-input-stars span{opacity:.3;transition:.15s}
+.rate-input-stars span.on{opacity:1}
+.comment-item{background:var(--chip-bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.9rem}
+.comment-item .meta{font-size:.75rem;color:var(--muted);margin-top:4px;
+  display:flex;justify-content:space-between;align-items:center}
+.comment-item .del{color:var(--danger);cursor:pointer;font-size:.8rem;border:0;
+  background:none;padding:0;font-family:inherit}
+.suggest-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+footer{background:#1f2a23;color:#c9d4cc;padding:26px 0;font-size:.85rem;text-align:center}
+[data-theme="dark"] footer{background:#080d0a}
+@media(max-width:600px){header h1{font-size:1.4rem}th,td{padding:8px 6px;font-size:.8rem}}
+@media print{header,nav,.toolbar,.header-actions,.no-print,#toast,.modal{display:none!important}
+  body{background:#fff;color:#000}section{display:none}section.active{display:block}
+  .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-row">
+    <div><h1 id="hTitle"></h1><p id="hSub"></p></div>
+    <div class="header-actions">
+      <button class="icon-btn" id="colorBtn" title="Color theme">🎨</button>
+      <button class="icon-btn" id="langBtn" title="Language">🌐</button>
+      <button class="icon-btn" id="themeBtn" title="Dark mode">🌙</button>
+      <button class="icon-btn" id="notifBtn" title="Notifications">🔔</button>
+      <button class="icon-btn" id="shareBtn" title="Share">🔗</button>
+      <button class="icon-btn" id="printBtn" title="Print">🖨️</button>
+    </div>
+  </div>
+</header>
+
+<nav><div class="tabs" id="tabs"></div></nav>
+
+<main class="wrap">
+  <div class="warn" id="warnBox"></div>
+
+  <section id="idea" class="active">
+    <h2 id="tIdea"></h2><p class="sub" id="tIdeaSub"></p>
+    <div class="grid" id="ideaGrid"></div>
+    <div class="note" id="tIdeaNote"></div>
+  </section>
+
+  <section id="lists">
+    <h2 id="tLists"></h2><p class="sub" id="tListsSub"></p>
+    <h3 class="grp" id="tAllowed"></h3><div class="grid" id="allowedGrid"></div>
+    <h3 class="grp" id="tForbidden"></h3><div class="grid" id="forbiddenGrid"></div>
+  </section>
+
+  <section id="suggested">
+    <h2 id="tSuggested"></h2><p class="sub" id="tSuggestedSub"></p>
+    <div class="suggest-row">
+      <button class="btn" id="applySuggestedBtn"></button>
+      <button class="btn ghost" id="exportSuggestedPdfBtn"></button>
+    </div>
+    <div id="suggestedWrap"></div>
+    <div class="note" id="tSuggestedNote"></div>
+  </section>
+
+  <section id="recipes">
+    <h2 id="tRecipes"></h2><p class="sub" id="tRecipesSub"></p>
+    <div class="toolbar">
+      <input type="search" id="search">
+      <button class="btn ghost small" id="favFilterBtn"></button>
+      <button class="btn ghost small" id="randomBtn"></button>
+    </div>
+    <div class="chips" id="catChips"></div>
+    <div class="counter" id="counter"></div>
+    <div class="grid" id="recipeGrid"></div>
+  </section>
+
+  <section id="planner">
+    <h2 id="tPlanner"></h2><p class="sub" id="tPlannerSub"></p>
+    <div class="toolbar">
+      <button class="btn ghost small" id="clearPlannerBtn"></button>
+      <button class="btn small" id="goShoppingBtn"></button>
+      <button class="btn ghost small" id="shareLinkBtn"></button>
+      <button class="btn ghost small" id="exportPdfBtn"></button>
+      <button class="btn ghost small" id="exportDetailedPdfBtn"></button>
+      <button class="btn ghost small" id="exportXlsxBtn"></button>
+    </div>
+    <div id="plannerWrap"></div>
+  </section>
+
+  <section id="shopping">
+    <h2 id="tShopping"></h2><p class="sub" id="tShoppingSub"></p>
+    <div class="toolbar">
+      <button class="btn small" id="copyShoppingBtn"></button>
+      <button class="btn ghost small" id="printShoppingBtn"></button>
+    </div>
+    <div id="shoppingList"></div>
+  </section>
+
+  <section id="chart">
+    <h2 id="tChart"></h2><p class="sub" id="tChartSub"></p>
+    <div class="toolbar">
+      <button class="btn" id="statsPdfBtn"></button>
+    </div>
+    <div id="chartWrap"></div>
+  </section>
+
+  <section id="calc">
+    <h2 id="tCalc"></h2><p class="sub" id="tCalcSub"></p>
+    <div class="card">
+      <h4 id="tCalcH"></h4>
+      <div class="form-row">
+        <label><span id="tGender"></span><select id="cGender">
+          <option value="m" id="tMale"></option><option value="f" id="tFemale"></option></select></label>
+        <label><span id="tAge"></span><input type="number" id="cAge" value="30" min="10" max="100"></label>
+        <label><span id="tWeight"></span><input type="number" id="cWeight" value="70" min="20" max="250"></label>
+        <label><span id="tHeight"></span><input type="number" id="cHeight" value="170" min="100" max="220"></label>
+        <label><span id="tActivity"></span><select id="cActivity">
+          <option value="1.2" id="tAct1"></option><option value="1.375" id="tAct2"></option>
+          <option value="1.55" selected id="tAct3"></option>
+          <option value="1.725" id="tAct4"></option><option value="1.9" id="tAct5"></option></select></label>
+      </div>
+      <button class="btn" id="calcBtn"></button>
+      <div class="result-box" id="calcResult" style="display:none">
+        <div class="lbl" id="tCalcLbl"></div><div class="big" id="calcValue">—</div>
+        <div class="lbl" id="calcNote" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <h3 class="grp" id="tPlanKcalH"></h3>
+    <div class="card" id="planKcalBox"></div>
+  </section>
+
+  <section id="tips">
+    <h2 id="tTips"></h2><div class="grid" id="tipsGrid"></div>
+  </section>
+</main>
+
+<footer><div class="wrap" id="footerBox"></div></footer>
+
+<!-- Notifications modal -->
+<div class="modal" id="notifModal">
+  <div class="modal-content">
+    <h3 id="tNotifH"></h3><p id="tNotifP"></p>
+    <label id="tNotifTime"></label><input type="time" id="notifTime" value="08:00">
+    <div class="modal-actions">
+      <button class="btn" id="notifSaveBtn"></button>
+      <button class="btn ghost" id="notifTestBtn"></button>
+      <button class="btn ghost" id="notifOffBtn"></button>
+      <button class="btn ghost" id="notifCloseBtn"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Rating modal -->
+<div class="modal" id="rateModal">
+  <div class="modal-content">
+    <h3 id="rateTitle"></h3>
+    <div id="rateAvgBox"></div>
+    <div id="rateStarsBox"></div>
+    <div style="margin-top:14px"><strong id="tCommentsH" style="font-size:.9rem"></strong></div>
+    <div id="rateComments" style="margin-top:8px;max-height:200px;overflow:auto"></div>
+    <textarea id="rateInput" style="margin-top:10px"></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="rateSubmit"></button>
+      <button class="btn ghost" id="rateClose"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Color modal -->
+<div class="modal" id="colorModal">
+  <div class="modal-content">
+    <h3 id="colorTitle"></h3>
+    <p id="colorDesc"></p>
+    <div class="color-grid" id="colorGrid"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="colorClose"></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const LS={fav:'tb_favs',theme:'tb_theme',color:'tb_color',planner:'tb_planner',
+  notif:'tb_notif',lang:'tb_lang',ratings:'tb_ratings'};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ================= I18N ================= */
+const T={
+ar:{
+  app_title:'🥗 دليل نظام الطيبات',
+  app_sub:'37 وصفة • صور • 3 ثيمات • تقرير إحصائي',
+  warn:'<strong>⚠️ تنبيه صحي:</strong> هذا الدليل <b>تعليمي</b>، وليس نصيحة طبية. نظام الطيبات غير مثبت علمياً. استشر طبيبك قبل أي تغيير غذائي.',
+  tab_idea:'الفكرة',tab_lists:'المسموحات والممنوعات',tab_suggested:'الخطة المقترحة',
+  tab_recipes:'الوصفات',tab_planner:'مخطط الوجبات',tab_shopping:'قائمة التسوق',
+  tab_chart:'الرسم البياني',tab_calc:'الحاسبة',tab_tips:'نصائح',
+  idea_h:'ما هو نظام الطيبات؟',idea_sub:'نظام غير تقليدي ابتكره الدكتور ضياء العوضي.',
+  idea_c1:'🎯 الفكرة',idea_c1_1:'لا يعتمد على حساب السعرات.',
+  idea_c1_2:'اختيار أطعمة «سهلة الهضم» — بحسب ادعاءات صاحبه.',
+  idea_c1_3:'القاعدة: <b>كُل عند الجوع، وتوقّف قبل الشبع</b>.',
+  idea_c1_4:'تقسيم صارم إلى مسموحات وممنوعات.',
+  idea_c2:'⭐ الأساسيات الخمسة',idea_c2_1:'الأرز الأبيض',idea_c2_2:'التمر',
+  idea_c2_3:'الدهون الطبيعية (سمن، زبدة، زيت زيتون)',idea_c2_4:'البطاطس',idea_c2_5:'العسل (باعتدال)',
+  idea_c3:'🍽️ قواعد عملية',idea_c3_1:'الطهي بالشوي/السلق/البخار.',
+  idea_c3_2:'تجنّب المقليات والصلصات الجاهزة.',
+  idea_c3_3:'بعض الأطعمة يومية، وبعضها أسبوعي.',
+  idea_c3_4:'المضغ الجيد وعدم الشرب بكثرة أثناء الأكل.',
+  idea_note:'💡 الوصفات تُنسب للنظام كما يُتداول في مصادره.',
+  lists_h:'المسموحات والممنوعات',lists_sub:'تصنيف تقريبي حسب جداول النظام.',
+  allowed_h:'✅ المسموحات',forbidden_h:'❌ الممنوعات',
+  suggested_h:'الخطة الأسبوعية المقترحة',suggested_sub:'جدول جاهز من البرنامج — يمكنك تطبيقه أو تعديله.',
+  suggested_apply:'✅ تطبيق على المخطط',suggested_pdf:'📤 تصدير PDF مفصّل',
+  suggested_note:'💡 اضغط «تطبيق على المخطط» لتحميل الخطة في المخطط، ثم عدّلها.',
+  recipes_h:'الوصفات',recipes_sub:'بحث + تصفية + مفضلة + صور + تقييمات.',
+  search_ph:'ابحث باسم الوصفة أو المكوّن…',
+  fav_btn:'⭐ المفضلة',fav_btn_n:'⭐ المفضلة ({n})',random_btn:'🎲 عشوائي',
+  counter:'الوصفات: {n} من {total}',empty_recipes:'لا توجد وصفات مطابقة 🔍',
+  ingredients_n:'{n} مكوّن',kcal_tag:'≈ {n} ك.ك',how:'طريقة التحضير',
+  planner_h:'مخطط الوجبات الأسبوعي',planner_sub:'اختر وجبة لكل يوم — يُحفظ تلقائياً.',
+  clear_planner:'🗑️ مسح الكل',go_shopping:'🛒 قائمة التسوق',
+  share_planner:'🔗 مشاركة',export_pdf:'📤 PDF',export_detailed:'📤 PDF مفصّل',export_xlsx:'📊 Excel',
+  day:'اليوم',breakfast:'فطور',lunch:'غداء',dinner:'عشاء',choose:'— اختر —',
+  shopping_h:'قائمة التسوق',shopping_sub:'تُنشأ تلقائياً من مخطط الوجبات.',
+  copy_btn:'📋 نسخ',print_btn:'🖨️ طباعة',empty_shopping:'لم تختر وجبات بعد.<br>اذهب إلى «مخطط الوجبات» 🗓️',
+  chart_h:'الرسم البياني للسعرات',chart_sub:'توزيع السعرات التقديرية على أيام الأسبوع.',
+  chart_empty:'اختر وجبات في المخطط أولاً.',chart_total:'إجمالي الأسبوع',chart_avg:'المتوسط اليومي',
+  chart_max:'أعلى يوم',chart_min:'أدنى يوم',
+  stats_pdf:'📊 تقرير إحصائي PDF',stats_title:'📊 تقرير إحصائيات الأسبوع',
+  stats_subtitle:'ملخص شامل لمخططك الغذائي',
+  stats_top:'أكثر الوصفات تكراراً',stats_dist:'توزيع السعرات حسب الوجبات',
+  stats_daily:'التفاصيل اليومية',stats_date:'التاريخ',stats_count:'التكرار',
+  calc_h:'حاسبة السعرات التقديرية',calc_sub:'تقدير حاجتك اليومية (Mifflin-St Jeor).',
+  calc_h2:'احسب حاجتك اليومية',gender:'الجنس',male:'ذكر',female:'أنثى',
+  age:'العمر (سنة)',weight:'الوزن (كجم)',height:'الطول (سم)',activity:'النشاط',
+  act1:'خفيف جداً (جلوس)',act2:'خفيف (1-3 أيام)',act3:'متوسط (3-5 أيام)',
+  act4:'نشط (6-7 أيام)',act5:'نشط جداً (عمل بدني)',
+  calc_btn:'احسب',calc_lbl:'السعرات اليومية التقريبية',
+  calc_note:'BMR ≈ {bmr} ك.ك — تقدير للاسترشاد فقط.',
+  plan_kcal_h:'إجمالي سعرات مخططك الحالي',plan_kcal_empty:'لم تختر وجبات بعد.',
+  plan_kcal_total:'إجمالي المخطط الأسبوعي',plan_kcal_line:'فطور: {b} • غداء: {l} • عشاء: {d}',
+  plan_kcal_note:'⚠️ تقدير تقريبي. المخطط لسبعة أيام.',
+  tips_h:'نصائح وتنبيهات',
+  tip1_t:'✅ نصائح عملية',tip1_1:'خطّط أسبوعياً.',tip1_2:'اشرب الماء عند العطش.',
+  tip1_3:'استبدل الكاتشب بالليمون.',tip1_4:'لا تأكل حتى الامتلاء التام.',
+  tip2_t:'⚠️ مخاطر',tip2_1:'نقص البروتين والألياف والفيتامينات.',
+  tip2_2:'منع مجموعات غذائية كاملة.',tip2_3:'غير مدروس لمرضى السكري والكلى.',
+  tip2_4:'قد يؤخر التشخيص والعلاج.',tip2_5:'غير مناسب للحوامل والأطفال.',
+  tip3_t:'🩺 قبل البدء',tip3_1:'استشر طبيبك.',tip3_2:'لا توقف دواءك.',tip3_3:'راقب وزنك وأعراضك.',
+  footer1:'دليل تعليمي تجميعي عن «نظام الطيبات» — ليس نصيحة طبية.',
+  footer2:'v6 • قابل للتثبيت • يعمل بدون إنترنت • صور • 3 ثيمات • تقرير PDF',
+  notif_h:'🔔 تذكير يومي',notif_p:'سيظهر إشعار بالوقت الذي تختاره (والمتصفح مفتوح).',
+  notif_time:'الوقت المفضّل:',notif_save:'حفظ وتفعيل',notif_test:'تجربة',
+  notif_off:'إيقاف',notif_close:'إغلاق',
+  color_h:'🎨 اختر الثيم',color_desc:'اختر لون التطبيق المفضل لديك:',
+  color_green:'أخضر 🌿',color_blue:'أزرق 🌊',color_brown:'بني 🏜️',color_close:'إغلاق',
+  t_saved:'تم الحفظ ✅',t_copied:'تم النسخ ✅',t_copied_link:'تم نسخ الرابط ✅',
+  t_copied_url:'انسخ الرابط يدوياً',t_fav_add:'أُضيفت للمفضلة ⭐',t_fav_rm:'أُزيلت من المفضلة',
+  t_planner_empty:'المخطط فارغ',t_planner_cleared:'تم المسح 🗑️',t_planner_loaded:'تم تحميل المخطط ✅',
+  t_planner_found:'يوجد مخطط وجبات في الرابط. هل تريد تحميله؟',
+  t_nothing_copy:'لا شيء لنسخه',t_copy_fail:'تعذّر النسخ',
+  t_pdf_ok:'تم إنشاء PDF ✅',t_pdf_wait:'جاري الإنشاء…',t_xlsx_ok:'تم إنشاء Excel ✅',t_xlsx_empty:'المخطط فارغ',
+  t_notif_unsupported:'المتصفح لا يدعم الإشعارات',t_notif_denied:'الصلاحية مرفوضة',
+  t_notif_test:'إشعار تجريبي!',t_notif_off:'تم إيقاف التذكير',
+  t_notif_on:'تم تفعيل التذكير الساعة {time} 🔔',
+  t_notif_body:'تذكير: راجع مخطط وجباتك اليوم 🍽️',t_sw_ok:'التطبيق جاهز للعمل بدون إنترنت ✅',
+  t_random_title:'🎲 وصفة مقترحة',t_random_ing:'المكوّنات',t_random_how:'الطريقة',
+  t_no_recipes:'لا توجد وصفات',cat_all:'الكل',cat_breakfast:'فطور',cat_lunch:'غداء',
+  cat_dinner:'عشاء',cat_desserts:'حلويات',cat_drinks:'مشروبات',
+  t_applied:'تم تطبيق الخطة ✅',t_rated:'شكراً لتقييمك ⭐',t_comment_added:'تم إضافة التعليق ✅',
+  t_comment_deleted:'تم حذف التعليق',t_empty_comment:'اكتب تعليقك أولاً',
+  t_comments_h:'التعليقات',t_no_ratings:'لا توجد تقييمات بعد',
+  t_rate_prompt:'اضغط على النجوم للتقييم:',t_comment_ph:'اكتب تعليقك هنا…',
+  t_avg:'متوسط {n} من 5',t_rate_count:'({n} تقييم)',
+  t_add_comment:'إرسال',t_close:'إغلاق',
+  t_apply_confirm:'سيتم استبدال مخططك الحالي. متابعة؟',
+  t_img_loading:'جاري تحميل الصورة…'
+},
+en:{
+  app_title:'🥗 Taibat Diet Guide',
+  app_sub:'37 recipes • photos • 3 themes • stats report',
+  warn:'<strong>⚠️ Health notice:</strong> This guide is <b>educational</b>, not medical advice.',
+  tab_idea:'Concept',tab_lists:'Allowed & Forbidden',tab_suggested:'Suggested Plan',
+  tab_recipes:'Recipes',tab_planner:'Weekly Planner',tab_shopping:'Shopping',
+  tab_chart:'Chart',tab_calc:'Calculator',tab_tips:'Tips',
+  idea_h:'What is the Taibat Diet?',idea_sub:'An unconventional diet created by Dr. Diaa El Awady.',
+  idea_c1:'🎯 Core idea',idea_c1_1:'Not based on calorie counting.',
+  idea_c1_2:'Choosing “easily digestible” foods — per the creator’s claims.',
+  idea_c1_3:'Rule: <b>Eat when hungry, stop before full</b>.',idea_c1_4:'Strict split into allowed and forbidden.',
+  idea_c2:'⭐ The five basics',idea_c2_1:'White rice',idea_c2_2:'Dates',
+  idea_c2_3:'Natural fats (ghee, butter, olive oil)',idea_c2_4:'Potatoes',idea_c2_5:'Honey (moderate)',
+  idea_c3:'🍽️ Practical rules',idea_c3_1:'Cook by grilling/boiling/steaming.',
+  idea_c3_2:'Avoid fried foods and ready sauces.',idea_c3_3:'Some foods daily, some weekly.',
+  idea_c3_4:'Chew well, do not drink much during meals.',
+  idea_note:'💡 Recipes are attributed to the diet as circulated in its sources.',
+  lists_h:'Allowed & Forbidden',lists_sub:'Approximate classification.',
+  allowed_h:'✅ Allowed',forbidden_h:'❌ Forbidden',
+  suggested_h:'Suggested Weekly Plan',suggested_sub:'Ready-made weekly menu from the program.',
+  suggested_apply:'✅ Apply to planner',suggested_pdf:'📤 Detailed PDF',
+  suggested_note:'💡 Click “Apply to planner” to load this plan, then customize.',
+  recipes_h:'Recipes',recipes_sub:'Search + filter + favorites + photos + ratings.',
+  search_ph:'Search recipe or ingredient…',fav_btn:'⭐ Favorites',fav_btn_n:'⭐ Favorites ({n})',
+  random_btn:'🎲 Random',counter:'Showing {n} of {total}',empty_recipes:'No matching recipes 🔍',
+  ingredients_n:'{n} ingredients',kcal_tag:'≈ {n} kcal',how:'How to prepare',
+  planner_h:'Weekly Meal Planner',planner_sub:'Pick a meal per day — auto-saved.',
+  clear_planner:'🗑️ Clear all',go_shopping:'🛒 Shopping list',
+  share_planner:'🔗 Share',export_pdf:'📤 PDF',export_detailed:'📤 Detailed PDF',export_xlsx:'📊 Excel',
+  day:'Day',breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',choose:'— Choose —',
+  shopping_h:'Shopping List',shopping_sub:'Auto-built from your weekly plan.',
+  copy_btn:'📋 Copy',print_btn:'🖨️ Print',empty_shopping:'No meals picked yet.<br>Go to “Weekly Planner” 🗓️',
+  chart_h:'Weekly Calorie Chart',chart_sub:'Estimated calories per day.',
+  chart_empty:'Pick meals in the planner first.',chart_total:'Weekly total',chart_avg:'Daily average',
+  chart_max:'Highest day',chart_min:'Lowest day',
+  stats_pdf:'📊 Stats PDF Report',stats_title:'📊 Weekly Statistics Report',
+  stats_subtitle:'Complete summary of your meal plan',
+  stats_top:'Most Repeated Recipes',stats_dist:'Calorie Distribution by Meal',
+  stats_daily:'Daily Details',stats_date:'Date',stats_count:'Count',
+  calc_h:'Calorie Calculator',calc_sub:'Daily needs estimate (Mifflin-St Jeor).',
+  calc_h2:'Calculate your daily needs',gender:'Gender',male:'Male',female:'Female',
+  age:'Age (years)',weight:'Weight (kg)',height:'Height (cm)',activity:'Activity',
+  act1:'Very light (sedentary)',act2:'Light (1-3 days)',act3:'Moderate (3-5 days)',
+  act4:'Active (6-7 days)',act5:'Very active (physical job)',
+  calc_btn:'Calculate',calc_lbl:'Estimated daily calories',
+  calc_note:'BMR ≈ {bmr} kcal — estimate only.',
+  plan_kcal_h:'Current plan total calories',plan_kcal_empty:'No meals picked yet.',
+  plan_kcal_total:'Weekly plan total',plan_kcal_line:'Breakfast: {b} • Lunch: {l} • Dinner: {d}',
+  plan_kcal_note:'⚠️ Rough estimate. Plan covers 7 days.',
+  tips_h:'Tips & Warnings',tip1_t:'✅ Practical tips',tip1_1:'Plan weekly.',tip1_2:'Drink water when thirsty.',
+  tip1_3:'Replace ketchup with lemon.',tip1_4:'Do not eat until full.',
+  tip2_t:'⚠️ Risks',tip2_1:'Possible protein/fiber/vitamin deficiency.',
+  tip2_2:'Eliminating entire food groups.',tip2_3:'Not studied for diabetics or kidney patients.',
+  tip2_4:'May delay diagnosis and treatment.',tip2_5:'Not suitable for pregnant women or children.',
+  tip3_t:'🩺 Before you start',tip3_1:'Consult your doctor.',tip3_2:'Do not stop medication.',tip3_3:'Monitor weight and symptoms.',
+  footer1:'Educational compilation about the “Taibat Diet” — not medical advice.',
+  footer2:'v6 • Installable • Works offline • Photos • 3 themes • PDF report',
+  notif_h:'🔔 Daily reminder',notif_p:'A notification will appear at your chosen time (browser open).',
+  notif_time:'Preferred time:',notif_save:'Save & enable',notif_test:'Test',
+  notif_off:'Stop',notif_close:'Close',
+  color_h:'🎨 Choose theme',color_desc:'Pick your preferred color:',
+  color_green:'Green 🌿',color_blue:'Blue 🌊',color_brown:'Brown 🏜️',color_close:'Close',
+  t_saved:'Saved ✅',t_copied:'Copied ✅',t_copied_link:'Link copied ✅',
+  t_copied_url:'Copy manually',t_fav_add:'Added to favorites ⭐',t_fav_rm:'Removed from favorites',
+  t_planner_empty:'Plan is empty',t_planner_cleared:'Cleared 🗑️',t_planner_loaded:'Plan loaded ✅',
+  t_planner_found:'A meal plan was found in the link. Load it?',
+  t_nothing_copy:'Nothing to copy',t_copy_fail:'Copy failed',
+  t_pdf_ok:'PDF created ✅',t_pdf_wait:'Generating…',t_xlsx_ok:'Excel created ✅',t_xlsx_empty:'Plan is empty',
+  t_notif_unsupported:'Browser does not support notifications',t_notif_denied:'Permission denied',
+  t_notif_test:'Test notification!',t_notif_off:'Reminder disabled',
+  t_notif_on:'Reminder enabled at {time} 🔔',t_notif_body:'Reminder: check your meal plan today 🍽️',
+  t_sw_ok:'App ready to work offline ✅',t_random_title:'🎲 Suggested recipe',
+  t_random_ing:'Ingredients',t_random_how:'Method',t_no_recipes:'No recipes',
+  cat_all:'All',cat_breakfast:'Breakfast',cat_lunch:'Lunch',cat_dinner:'Dinner',
+  cat_desserts:'Desserts',cat_drinks:'Drinks',
+  t_applied:'Plan applied ✅',t_rated:'Thanks for rating ⭐',t_comment_added:'Comment added ✅',
+  t_comment_deleted:'Comment deleted',t_empty_comment:'Write your comment first',
+  t_comments_h:'Comments',t_no_ratings:'No ratings yet',
+  t_rate_prompt:'Click the stars to rate:',t_comment_ph:'Write your comment…',
+  t_avg:'Average {n} of 5',t_rate_count:'({n} ratings)',
+  t_add_comment:'Send',t_close:'Close',t_apply_confirm:'This will replace your current plan. Continue?',
+  t_img_loading:'Loading image…'
+}};
+
+let LANG=lsGet(LS.lang,'ar');
+function t(k,vars){let s=T[LANG][k]??T.ar[k]??k;
+  if(vars)Object.entries(vars).forEach(([kk,vv])=>{s=s.replace(new RegExp('{'+kk+'}','g'),vv)});return s}
+
+/* ================= Themes ================= */
+const COLORS=['green','blue','brown'];
+function setTheme(mode){
+  document.documentElement.setAttribute('data-theme',mode);
+  lsSet(LS.theme,mode);
+  $('#themeBtn').textContent=mode==='dark'?'☀️':'🌙';
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--primary-dark').trim());
+}
+function setColor(c){
+  if(!COLORS.includes(c))c='green';
+  document.documentElement.setAttribute('data-color',c);
+  lsSet(LS.color,c);
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--primary-dark').trim());
+}
+(function initTheme(){
+  const s=lsGet(LS.theme,null);
+  setTheme(s||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+  setColor(lsGet(LS.color,'green'));
+})();
+$('#themeBtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+$('#colorBtn').onclick=()=>{
+  $('#colorTitle').textContent=t('color_h');
+  $('#colorDesc').textContent=t('color_desc');
+  $('#colorClose').textContent=t('color_close');
+  const cur=document.documentElement.getAttribute('data-color')||'green';
+  const sw={green:'#2f9e63',blue:'#2c7fb8',brown:'#b8763a'};
+  $('#colorGrid').innerHTML=COLORS.map(c=>`
+    <div class="color-opt ${c===cur?'sel':''}" data-color="${c}">
+      <div class="sw" style="background:${sw[c]}"></div>
+      <div style="font-size:.85rem">${t('color_'+c)}</div>
+    </div>`).join('');
+  $$('#colorGrid .color-opt').forEach(el=>{
+    el.onclick=()=>{setColor(el.dataset.color);$('#colorModal').classList.remove('show');
+      toast(LANG==='ar'?'تم تغيير الثيم 🎨':'Theme changed 🎨')};
+  });
+  $('#colorModal').classList.add('show');
+};
+$('#colorClose').onclick=()=>$('#colorModal').classList.remove('show');
+
+/* ================= applyLang ================= */
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+  $('#hTitle').textContent=t('app_title');$('#hSub').textContent=t('app_sub');
+  $('#warnBox').innerHTML=t('warn');
+  $('#tIdea').textContent=t('idea_h');$('#tIdeaSub').textContent=t('idea_sub');
+  $('#tLists').textContent=t('lists_h');$('#tListsSub').textContent=t('lists_sub');
+  $('#tAllowed').textContent=t('allowed_h');$('#tForbidden').textContent=t('forbidden_h');
+  $('#tSuggested').textContent=t('suggested_h');$('#tSuggestedSub').textContent=t('suggested_sub');
+  $('#applySuggestedBtn').textContent=t('suggested_apply');
+  $('#exportSuggestedPdfBtn').textContent=t('suggested_pdf');
+  $('#tSuggestedNote').textContent=t('suggested_note');
+  $('#tRecipes').textContent=t('recipes_h');$('#tRecipesSub').textContent=t('recipes_sub');
+  $('#search').placeholder=t('search_ph');
+  $('#favFilterBtn').textContent=t('fav_btn');
+  $('#randomBtn').textContent=t('random_btn');
+  $('#tPlanner').textContent=t('planner_h');$('#tPlannerSub').textContent=t('planner_sub');
+  $('#clearPlannerBtn').textContent=t('clear_planner');
+  $('#goShoppingBtn').textContent=t('go_shopping');
+  $('#shareLinkBtn').textContent=t('share_planner');
+  $('#exportPdfBtn').textContent=t('export_pdf');
+  $('#exportDetailedPdfBtn').textContent=t('export_detailed');
+  $('#exportXlsxBtn').textContent=t('export_xlsx');
+  $('#tShopping').textContent=t('shopping_h');$('#tShoppingSub').textContent=t('shopping_sub');
+  $('#copyShoppingBtn').textContent=t('copy_btn');
+  $('#printShoppingBtn').textContent=t('print_btn');
+  $('#tChart').textContent=t('chart_h');$('#tChartSub').textContent=t('chart_sub');
+  $('#statsPdfBtn').textContent=t('stats_pdf');
+  $('#tCalc').textContent=t('calc_h');$('#tCalcSub').textContent=t('calc_sub');
+  $('#tCalcH').textContent=t('calc_h2');
+  $('#tGender').textContent=t('gender');
+  $('#tMale').textContent=t('male');$('#tFemale').textContent=t('female');
+  $('#tAge').textContent=t('age');$('#tWeight').textContent=t('weight');$('#tHeight').textContent=t('height');
+  $('#tActivity').textContent=t('activity');
+  $('#tAct1').textContent=t('act1');$('#tAct2').textContent=t('act2');$('#tAct3').textContent=t('act3');
+  $('#tAct4').textContent=t('act4');$('#tAct5').textContent=t('act5');
+  $('#calcBtn').textContent=t('calc_btn');$('#tCalcLbl').textContent=t('calc_lbl');
+  $('#tPlanKcalH').textContent=t('plan_kcal_h');
+  $('#tTips').textContent=t('tips_h');
+  $('#footerBox').innerHTML='<p>'+t('footer1')+'</p><p>'+t('footer2')+'</p>';
+  $('#tNotifH').textContent=t('notif_h');$('#tNotifP').textContent=t('notif_p');
+  $('#tNotifTime').textContent=t('notif_time');
+  $('#notifSaveBtn').textContent=t('notif_save');
+  $('#notifTestBtn').textContent=t('notif_test');
+  $('#notifOffBtn').textContent=t('notif_off');
+  $('#notifCloseBtn').textContent=t('notif_close');
+  $('#tCommentsH').textContent=t('t_comments_h');
+  $('#rateSubmit').textContent=t('t_add_comment');
+  $('#rateClose').textContent=t('t_close');
+  $('#rateInput').placeholder=t('t_comment_ph');
+  renderIdea();renderTips();renderListGrids();renderTabs();renderSuggested();renderRecipes();
+  renderPlanner();updateShopping();updatePlanKcal();renderChart();updateFavCounter();updateNotifDot();
+}
+$('#langBtn').onclick=()=>{LANG=LANG==='ar'?'en':'ar';lsSet(LS.lang,LANG);applyLang();
+  toast(LANG==='ar'?'العربية':'English')};
+
+/* ================= Data ================= */
+const allowed=[
+  {cat:{ar:'اللحوم والأسماك',en:'Meat & Fish'},items:[{ar:'اللحوم الحمراء',en:'Red meat'},{ar:'الأسماك البحرية',en:'Sea fish'},{ar:'الحمام والسمان',en:'Pigeon & quail'},{ar:'الدجاج البلدي',en:'Free-range chicken'}]},
+  {cat:{ar:'الأجبان',en:'Cheese'},items:[{ar:'الجبن المعتّق',en:'Aged cheese'},{ar:'الموتزاريلا الطازجة',en:'Fresh mozzarella'},{ar:'القشطة',en:'Cream'}]},
+  {cat:{ar:'النشويات',en:'Carbs'},items:[{ar:'الأرز الأبيض',en:'White rice'},{ar:'البطاطس',en:'Potatoes'},{ar:'دقيق القمح الكامل',en:'Whole wheat flour'},{ar:'السميد',en:'Semolina'}]},
+  {cat:{ar:'الدهون',en:'Fats'},items:[{ar:'زيت الزيتون',en:'Olive oil'},{ar:'السمن البلدي',en:'Ghee'},{ar:'الزبدة',en:'Butter'},{ar:'الطحينة',en:'Tahini'}]},
+  {cat:{ar:'الخضروات',en:'Vegetables'},items:[{ar:'الكوسا',en:'Zucchini'},{ar:'البطاطا الحلوة',en:'Sweet potato'},{ar:'الجزر',en:'Carrot'},{ar:'الفطر',en:'Mushroom'},{ar:'البصل والثوم',en:'Onion & garlic'}]},
+  {cat:{ar:'الفواكه',en:'Fruits'},items:[{ar:'التمر',en:'Dates'},{ar:'التفاح',en:'Apple'},{ar:'الموز',en:'Banana'},{ar:'الرمان',en:'Pomegranate'},{ar:'العنب',en:'Grapes'},{ar:'الجوافة',en:'Guava'}]},
+  {cat:{ar:'المشروبات',en:'Drinks'},items:[{ar:'الماء',en:'Water'},{ar:'الشاي الأخضر',en:'Green tea'},{ar:'القهوة التركية',en:'Turkish coffee'},{ar:'الأعشاب',en:'Herbal tea'},{ar:'عصير القصب',en:'Sugarcane juice'},{ar:'عصير التفاح',en:'Apple juice'}]}
+];
+const forbidden=[
+  {cat:{ar:'الحبوب',en:'Grains'},items:[{ar:'الدقيق الأبيض',en:'White flour'},{ar:'المعكرونة',en:'Pasta'},{ar:'المخبوزات التجارية',en:'Commercial pastries'}]},
+  {cat:{ar:'البروتين',en:'Protein'},items:[{ar:'الدجاج التجاري',en:'Commercial chicken'},{ar:'البيض',en:'Eggs'},{ar:'اللحوم المصنّعة',en:'Processed meat'},{ar:'البقوليات',en:'Legumes'}]},
+  {cat:{ar:'الألبان',en:'Dairy'},items:[{ar:'الحليب السائل',en:'Liquid milk'},{ar:'الزبادي التجاري',en:'Commercial yogurt'},{ar:'الأجبان المصنّعة',en:'Processed cheese'}]},
+  {cat:{ar:'أخرى',en:'Other'},items:[{ar:'السكر المكرر',en:'Refined sugar'},{ar:'المشروبات الغازية',en:'Soft drinks'},{ar:'المقليات',en:'Fried foods'},{ar:'الصلصات الجاهزة',en:'Ready sauces'},{ar:'الشوكولاتة التجارية',en:'Commercial chocolate'}]}
+];
+
+const CAT_KEYS=['all','breakfast','lunch','dinner','desserts','drinks'];
+const CAT_MAP={فطور:'breakfast',غداء:'lunch',عشاء:'dinner',حلويات:'desserts',مشروبات:'drinks'};
+
+const recipes=[
+  {name:{ar:"توست النخالة بالزعتر وزيت الزيتون",en:"Bran toast with zaatar & olive oil"},cat:"فطور",kcal:200,emoji:"🍞",img:"toast,zaatar",ingredients:["توست نخالة","زيت زيتون","زعتر","ملح"],steps:["حمّص التوست.","ادهنه بالزيت ورشّ الزعتر.","قدّمه مع شاي أخضر."]},
+  {name:{ar:"توست بالحلاوة الطحينية والموز",en:"Halva toast with banana"},cat:"فطور",kcal:350,emoji:"🍞",img:"toast,banana",ingredients:["توست نخالة","حلاوة طحينية","موز","عسل"],steps:["حمّص التوست.","فتّت الحلاوة عليه.","أضف الموز والعسل."]},
+  {name:{ar:"بان كيك الحبة الكاملة",en:"Whole-wheat pancakes"},cat:"فطور",kcal:300,emoji:"🥞",img:"pancakes",ingredients:["دقيق قمح كامل","ماء","ملح","بيكنج باودر","عسل"],steps:["اخلط الجاف.","أضف الماء.","اطهُ في مقلاة غير لاصقة.","قدّمه مع العسل."]},
+  {name:{ar:"فطور الجبن المعتّق والزعتر",en:"Aged cheese & zaatar breakfast"},cat:"فطور",kcal:280,emoji:"🧀",img:"cheese,breakfast",ingredients:["جبن معتّق","زعتر","زيت زيتون","توست"],steps:["قطّع الجبن.","رشّ الزعتر والزيت.","قدّمه مع التوست."]},
+  {name:{ar:"فطور الزبدة والعسل",en:"Butter & honey breakfast"},cat:"فطور",kcal:150,emoji:"🧈",img:"butter,honey",ingredients:["زبدة طبيعية","عسل"],steps:["أذب الزبدة.","أضف العسل.","تناوله مع تمر."]},
+  {name:{ar:"شوفان بالماء والتمر",en:"Oatmeal with dates"},cat:"فطور",kcal:250,emoji:"🥣",img:"oatmeal",ingredients:["شوفان","ماء","تمر","قرفة"],steps:["اطبخ الشوفان.","أضف التمر.","رشّ القرفة."]},
+  {name:{ar:"فطور الفطر على التوست",en:"Mushroom toast"},cat:"فطور",kcal:200,emoji:"🍄",img:"mushroom,toast",ingredients:["فطر","توست","زيت زيتون","ملح"],steps:["سوّ الفطر.","ضعه على التوست.","قدّمه ساخناً."]},
+  {name:{ar:"توست بالموتزاريلا والزعتر",en:"Mozzarella & zaatar toast"},cat:"فطور",kcal:280,emoji:"🍕",img:"mozzarella,toast",ingredients:["توست","موتزاريلا","زعتر","زيت زيتون"],steps:["حمّص التوست.","ضع الموتزاريلا.","أعدها للفرن دقائق."]},
+  {name:{ar:"أرز أبيض مع لحم وشوربة",en:"White rice, beef & soup"},cat:"غداء",kcal:600,emoji:"🍛",img:"rice,beef",ingredients:["أرز","لحم أحمر","ماء","بهارات"],steps:["اسلق اللحم.","اطبخ الأرز.","قدّم مع شوربة."]},
+  {name:{ar:"حمام مشوي مع أرز بالشعيرية",en:"Roast pigeon with rice"},cat:"غداء",kcal:650,emoji:"🍗",img:"roast,meat",ingredients:["حمام","أرز","شعيرية","زيت","بهارات"],steps:["تبّل الحمام.","اشوه.","حمّر الشعيرية وأضف الأرز.","قدّم معاً."]},
+  {name:{ar:"سمك مشوي مع أرز",en:"Grilled fish with rice"},cat:"غداء",kcal:500,emoji:"🐟",img:"grilled,fish",ingredients:["سمك","أرز","ليمون","زيت","بهارات"],steps:["تبّل السمك.","اشوه.","قدّمه مع الأرز."]},
+  {name:{ar:"لحم أحمر مع بطاطس مشوية",en:"Beef with roast potatoes"},cat:"غداء",kcal:600,emoji:"🥩",img:"steak,potato",ingredients:["لحم","بطاطس","زيت","بهارات"],steps:["قطّع البطاطس.","اشوِ اللحم والبطاطس.","قدّم ساخناً."]},
+  {name:{ar:"كباب لحم مشوي مع أرز",en:"Grilled kebab with rice"},cat:"غداء",kcal:650,emoji:"🍢",img:"kebab,grill",ingredients:["لحم مفروم","بصل","بهارات","أرز"],steps:["اخلط المكونات.","شكّل أصابع.","اشوِ على الشواية.","قدّم مع الأرز."]},
+  {name:{ar:"أرز بالدجاج البلدي",en:"Free-range chicken rice"},cat:"غداء",kcal:550,emoji:"🍗",img:"chicken,rice",ingredients:["دجاج بلدي","أرز","بصل","زيت","بهارات"],steps:["سوّ البصل.","أضف الدجاج.","أضف الماء والبهارات.","أضف الأرز."]},
+  {name:{ar:"صيادية السمك",en:"Sayadieh fish"},cat:"غداء",kcal:500,emoji:"🐟",img:"fish,rice",ingredients:["سمك","أرز","بصل","زيت","كمون"],steps:["سوّ البصل.","أضف الماء والبهارات.","اطبخ السمك.","قدّمه على الأرز."]},
+  {name:{ar:"شوربة لحم خفيفة",en:"Light beef soup"},cat:"غداء",kcal:300,emoji:"🍲",img:"soup,beef",ingredients:["لحم","ماء","بصل","جزر","بهارات"],steps:["ضع المكونات.","اطبخ على نار هادئة.","قدّم ساخنة."]},
+  {name:{ar:"أرز بالخضار المشوية",en:"Rice with roast vegetables"},cat:"غداء",kcal:450,emoji:"🍚",img:"rice,vegetables",ingredients:["أرز","كوسا","جزر","بطاطا","زيت"],steps:["اشوِ الخضار.","اطبخ الأرز.","قدّم معاً."]},
+  {name:{ar:"بطاطس مشوية بالزبدة",en:"Buttered roast potatoes"},cat:"عشاء",kcal:250,emoji:"🥔",img:"potato,butter",ingredients:["بطاطس","زبدة","ملح"],steps:["اشوِ البطاطس.","شقّها وأضف الزبدة.","رشّ الملح."]},
+  {name:{ar:"بطاطس مشوية بالموتزاريلا",en:"Roast potatoes with mozzarella"},cat:"عشاء",kcal:350,emoji:"🥔",img:"potato,cheese",ingredients:["بطاطس","موتزاريلا","زعتر"],steps:["اشوِ البطاطس.","أضف الموتزاريلا.","أعدها للفرن.","رشّ الزعتر."]},
+  {name:{ar:"أرز خفيف بالكركم",en:"Turmeric rice"},cat:"عشاء",kcal:300,emoji:"🍚",img:"rice,turmeric",ingredients:["أرز","كركم","زيت","ملح"],steps:["حمّر الأرز مع الكركم.","أضف الماء.","اطبخ حتى ينضج."]},
+  {name:{ar:"كوسا مطبوخة مع الحلومي",en:"Zucchini with halloumi"},cat:"عشاء",kcal:300,emoji:"🥒",img:"zucchini,cheese",ingredients:["كوسا","حلومي","زيت","ملح"],steps:["قطّع الكوسا والحلومي.","سوّهما بالزيت.","غطِّ حتى تلين."]},
+  {name:{ar:"شوربة سمك خفيفة",en:"Light fish soup"},cat:"عشاء",kcal:200,emoji:"🍲",img:"fish,soup",ingredients:["سمك","ماء","بصل","ليمون","بهارات"],steps:["سوّ البصل.","أضف السمك.","اطبخ.","أضف الليمون."]},
+  {name:{ar:"جبنة شيدر معتّقة (سريع)",en:"Aged cheddar (quick)"},cat:"عشاء",kcal:200,emoji:"🧀",img:"cheddar,cheese",ingredients:["جبنة شيدر","توست"],steps:["قطّع الجبنة.","قدّمها مع التوست."]},
+  {name:{ar:"شوربة خضار خفيفة",en:"Light vegetable soup"},cat:"عشاء",kcal:150,emoji:"🥣",img:"vegetable,soup",ingredients:["ماء","بصل","جزر","كوسا"],steps:["سوّ البصل.","أضف الخضار.","اطبخ.","قدّم ساخنة."]},
+  {name:{ar:"توست الحلومي المشوي",en:"Grilled halloumi toast"},cat:"عشاء",kcal:280,emoji:"🍞",img:"halloumi,toast",ingredients:["توست","حلومي","زعتر","زيت"],steps:["اشوِ الحلومي.","ضعها على التوست.","رشّ الزعتر."]},
+  {name:{ar:"بسبوسة الطيبات",en:"Taibat basbousa"},cat:"حلويات",kcal:400,emoji:"🍰",img:"basbousa,dessert",ingredients:["سميد","سمن","قشطة","طحينة","قطر"],steps:["اخلط السميد والسمن والقشطة.","ادهن الصينية بالطحينة.","اخبز.","اسكب القطر."]},
+  {name:{ar:"رمان بالقشطة والعسل",en:"Pomegranate, cream & honey"},cat:"حلويات",kcal:250,emoji:"🍎",img:"pomegranate,dessert",ingredients:["قشطة","رمان","عسل"],steps:["وزّع القشطة.","أضف الرمان.","اسكب العسل."]},
+  {name:{ar:"طحينة بالعسل على التوست",en:"Tahini & honey toast"},cat:"حلويات",kcal:300,emoji:"🍞",img:"tahini,toast",ingredients:["طحينة","عسل","توست"],steps:["اخلط الطحينة والعسل.","ادهن على التوست."]},
+  {name:{ar:"حلوى التمر السريعة",en:"Quick date treat"},cat:"حلويات",kcal:150,emoji:"🌰",img:"dates,nuts",ingredients:["تمر","مكسرات"],steps:["انزع نوى التمر.","احشها بالمكسرات."]},
+  {name:{ar:"كيكة الشوكولاتة",en:"Chocolate cake"},cat:"حلويات",kcal:350,emoji:"🍫",img:"chocolate,cake",ingredients:["دقيق قمح كامل","كاكاو","سمن","عسل","ماء","بيكنج باودر"],steps:["اخلط الجاف.","أضف السمن والعسل والماء.","اخبز.","اتركها تبرد."]},
+  {name:{ar:"موز بالقشطة والعسل",en:"Banana, cream & honey"},cat:"حلويات",kcal:300,emoji:"🍌",img:"banana,dessert",ingredients:["موز","قشطة","عسل","مكسرات"],steps:["قطّع الموز.","أضف القشطة.","اسكب العسل."]},
+  {name:{ar:"شاي أخضر",en:"Green tea"},cat:"مشروبات",kcal:5,emoji:"🍵",img:"green,tea",ingredients:["ماء ساخن","شاي أخضر"],steps:["انقع ٣ دقائق.","قدّمه."]},
+  {name:{ar:"قهوة تركية",en:"Turkish coffee"},cat:"مشروبات",kcal:10,emoji:"☕",img:"coffee",ingredients:["ماء","قهوة تركية"],steps:["اغلِ على نار هادئة.","قدّمها باعتدال."]},
+  {name:{ar:"أعشاب طبيعية",en:"Herbal tea"},cat:"مشروبات",kcal:5,emoji:"🍵",img:"herbal,tea",ingredients:["ماء ساخن","أعشاب"],steps:["انقع ٥ دقائق.","صفِّها.","قدّمها."]},
+  {name:{ar:"عصير قصب طازج",en:"Fresh sugarcane juice"},cat:"مشروبات",kcal:150,emoji:"🥤",img:"juice,drink",ingredients:["قصب طازج"],steps:["اعصر القصب.","قدّمه باعتدال."]},
+  {name:{ar:"عصير تفاح طبيعي",en:"Fresh apple juice"},cat:"مشروبات",kcal:100,emoji:"🍎",img:"apple,juice",ingredients:["تفاح","ماء"],steps:["اخلط التفاح بالماء.","صفِّه.","قدّمه."]},
+  {name:{ar:"شاي أخضر بالنعناع",en:"Green tea with mint"},cat:"مشروبات",kcal:5,emoji:"🍵",img:"mint,tea",ingredients:["ماء","شاي أخضر","نعناع"],steps:["انقع الشاي.","أضف النعناع.","قدّمه دافئاً."]}
+];
+
+const suggestedPlan=[
+  {day:0,فطور:0,غداء:8,عشاء:17},
+  {day:1,فطور:2,غداء:9,عشاء:19},
+  {day:2,فطور:3,غداء:10,عشاء:21},
+  {day:3,فطور:4,غداء:12,عشاء:20},
+  {day:4,فطور:1,غداء:14,عشاء:6},
+  {day:5,فطور:22,غداء:11,عشاء:23},
+  {day:6,فطور:26,غداء:13,عشاء:18}
+];
+
+/* ================= Tabs ================= */
+const TABS=[
+  {id:'idea',key:'tab_idea'},{id:'lists',key:'tab_lists'},{id:'suggested',key:'tab_suggested'},
+  {id:'recipes',key:'tab_recipes'},{id:'planner',key:'tab_planner'},
+  {id:'shopping',key:'tab_shopping'},{id:'chart',key:'tab_chart'},
+  {id:'calc',key:'tab_calc'},{id:'tips',key:'tab_tips'}
+];
+function renderTabs(){
+  const el=$('#tabs');el.innerHTML='';
+  TABS.forEach((tt,i)=>{
+    const b=document.createElement('button');
+    b.className='tab'+(i===0?' active':'');
+    b.textContent=t(tt.key);b.dataset.tid=tt.id;
+    b.onclick=()=>switchTab(tt.id);
+    el.appendChild(b);
+  });
+}
+function switchTab(id){
+  $$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tid===id));
+  $$('section').forEach(x=>x.classList.toggle('active',x.id===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='shopping')updateShopping();
+  if(id==='calc')updatePlanKcal();
+  if(id==='chart')renderChart();
+}
+
+/* ================= Idea ================= */
+function renderIdea(){
+  $('#ideaGrid').innerHTML=`
+    <div class="card"><h4>${t('idea_c1')}</h4><ul class="clean">
+      <li>${t('idea_c1_1')}</li><li>${t('idea_c1_2')}</li>
+      <li>${t('idea_c1_3')}</li><li>${t('idea_c1_4')}</li></ul></div>
+    <div class="card"><h4>${t('idea_c2')}</h4><ul class="clean">
+      <li>${t('idea_c2_1')}</li><li>${t('idea_c2_2')}</li>
+      <li>${t('idea_c2_3')}</li><li>${t('idea_c2_4')}</li><li>${t('idea_c2_5')}</li></ul></div>
+    <div class="card"><h4>${t('idea_c3')}</h4><ul class="clean">
+      <li>${t('idea_c3_1')}</li><li>${t('idea_c3_2')}</li>
+      <li>${t('idea_c3_3')}</li><li>${t('idea_c3_4')}</li></ul></div>`;
+  $('#tIdeaNote').textContent=t('idea_note');
+}
+
+/* ================= Lists ================= */
+function renderListGrids(){
+  const grid=(id,data,isNo)=>{document.getElementById(id).innerHTML=data.map(g=>`
+    <div class="card"><h4>${g.cat[LANG]||g.cat.ar}</h4>
+    <ul class="${isNo?'no':'clean'}">${g.items.map(i=>`<li>${i[LANG]||i.ar}</li>`).join('')}</ul></div>`).join('')};
+  grid('allowedGrid',allowed,false);grid('forbiddenGrid',forbidden,true);
+}
+
+/* ================= Suggested Plan ================= */
+function catLabel(catAr){return t('cat_'+CAT_MAP[catAr])}
+function nameOf(r){return r.name[LANG]||r.name.ar}
+const DAY_KEYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+const DAY_NAMES={ar:['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],
+  en:['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday']};
+const MEAL_KEYS=['فطور','غداء','عشاء'];
+const MEAL_LABELS={ar:['فطور','غداء','عشاء'],en:['Breakfast','Lunch','Dinner']};
+
+function renderSuggested(){
+  const days=DAY_NAMES[LANG],meals=MEAL_LABELS[LANG];
+  let html=`<table><thead><tr><th>${t('day')}</th>${meals.map(m=>`<th>${m}</th>`).join('')}<th>kcal</th></tr></thead><tbody>`;
+  let total=0;
+  suggestedPlan.forEach(row=>{
+    const dayKcal=recipes[row.فطور].kcal+recipes[row.غداء].kcal+recipes[row.عشاء].kcal;
+    total+=dayKcal;
+    html+=`<tr><td><strong>${days[row.day]}</strong></td>
+      <td>${nameOf(recipes[row.فطور])}</td>
+      <td>${nameOf(recipes[row.غداء])}</td>
+      <td>${nameOf(recipes[row.عشاء])}</td>
+      <td><span class="chip gold">${dayKcal}</span></td></tr>`;
+  });
+  html+=`</tbody></table>
+    <div class="stat-row">
+      <div class="stat"><div class="v">${total}</div><div class="l">${t('plan_kcal_total')} (kcal)</div></div>
+      <div class="stat"><div class="v">${Math.round(total/7)}</div><div class="l">${t('chart_avg')}</div></div>
+    </div>`;
+  $('#suggestedWrap').innerHTML=html;
+}
+$('#applySuggestedBtn').onclick=()=>{
+  if(Object.keys(getPlanner()).length){
+    if(!confirm(t('t_apply_confirm')))return;
+  }
+  const p={};
+  suggestedPlan.forEach(row=>{
+    p[DAY_KEYS[row.day]]={'فطور':row.فطور,'غداء':row.غداء,'عشاء':row.عشاء};
+  });
+  savePlanner(p);renderPlanner();updateShopping();updatePlanKcal();renderChart();
+  toast(t('t_applied'));
+};
+
+/* ================= Recipes ================= */
+let activeCat='all',favOnly=false;
+function renderCatChips(){
+  const el=$('#catChips');el.innerHTML='';
+  CAT_KEYS.forEach(k=>{
+    const b=document.createElement('button');
+    b.className='btn small'+(k===activeCat?'':' ghost');
+    b.textContent=t('cat_'+k);
+    b.onclick=()=>{activeCat=k;renderCatChips();renderRecipes()};
+    el.appendChild(b);
+  });
+}
+$('#favFilterBtn').onclick=()=>{favOnly=!favOnly;
+  $('#favFilterBtn').classList.toggle('ghost',!favOnly);
+  renderRecipes();updateFavCounter()};
+function getFavs(){return lsGet(LS.fav,[])}
+function toggleFav(i){const f=getFavs();const x=f.indexOf(i);
+  if(x>=0){f.splice(x,1);toast(t('t_fav_rm'))}else{f.push(i);toast(t('t_fav_add'))}
+  lsSet(LS.fav,f);renderRecipes();updateFavCounter()}
+function updateFavCounter(){
+  const f=getFavs();const b=$('#favFilterBtn');
+  b.textContent=favOnly?t('fav_btn_n',{n:f.length}):t('fav_btn');
+  b.classList.toggle('ghost',!favOnly);
+}
+
+/* ===== Ratings ===== */
+function getRatings(){return lsGet(LS.ratings,{})}
+function saveRatings(r){lsSet(LS.ratings,r)}
+function getRecipeStats(idx){
+  const r=getRatings()[idx];
+  if(!r||!r.ratings||!r.ratings.length)return{avg:0,count:0,comments:r?.comments||[]};
+  const avg=r.ratings.reduce((a,b)=>a+b,0)/r.ratings.length;
+  return{avg:Math.round(avg*10)/10,count:r.ratings.length,comments:r.comments||[]};
+}
+function renderStarDisplay(avg){
+  let s='';for(let i=1;i<=5;i++)s+=(avg>=i?'★':(avg>=i-0.5?'⯨':'☆'));return s;
+}
+let currentRateIdx=null;
+function openRateModal(idx){
+  currentRateIdx=idx;
+  const r=recipes[idx];
+  $('#rateTitle').textContent=nameOf(r);
+  const stats=getRecipeStats(idx);
+  $('#rateAvgBox').innerHTML=stats.count
+    ?`<div class="rating-row"><span class="rating-stars">${renderStarDisplay(stats.avg)}</span>
+      <span>${t('t_avg',{n:stats.avg})} • ${t('t_rate_count',{n:stats.count})}</span></div>`
+    :`<p style="color:var(--muted);font-size:.9rem;margin:0">${t('t_no_ratings')}</p>`;
+  $('#rateStarsBox').innerHTML=
+    `<p style="font-size:.85rem;color:var(--muted);margin:8px 0">${t('t_rate_prompt')}</p>
+     <div class="rate-input-stars" id="rateInputStars">${[1,2,3,4,5].map(i=>`<span data-v="${i}">★</span>`).join('')}</div>`;
+  window._pendingRate=0;
+  $$('#rateInputStars span').forEach(sp=>{
+    sp.onclick=()=>{
+      const v=Number(sp.dataset.v);
+      $$('#rateInputStars span').forEach((s2,i)=>{s2.classList.toggle('on',i<v)});
+      window._pendingRate=v;
+    };
+  });
+  renderComments(idx);
+  $('#rateModal').classList.add('show');
+}
+function renderComments(idx){
+  const stats=getRecipeStats(idx);
+  if(!stats.comments.length){
+    $('#rateComments').innerHTML=`<p style="color:var(--muted);font-size:.85rem">${LANG==='ar'?'لا تعليقات بعد':'No comments yet'}</p>`;
+    return;
+  }
+  $('#rateComments').innerHTML=stats.comments.map((c,i)=>`
+    <div class="comment-item">
+      <div>${escapeHtml(c.text)}</div>
+      <div class="meta">
+        <span>${new Date(c.date).toLocaleDateString(LANG==='ar'?'ar-EG':'en-US')}</span>
+        <button class="del" data-ci="${i}">${LANG==='ar'?'حذف':'Delete'}</button>
+      </div>
+    </div>`).join('');
+  $$('#rateComments .del').forEach(b=>{
+    b.onclick=()=>{
+      const ci=Number(b.dataset.ci);
+      const all=getRatings();
+      if(all[idx]&&all[idx].comments){
+        all[idx].comments.splice(ci,1);
+        saveRatings(all);renderComments(idx);toast(t('t_comment_deleted'));
+        renderRecipes();
+      }
+    };
+  });
+}
+$('#rateSubmit').onclick=()=>{
+  const idx=currentRateIdx;if(idx===null)return;
+  const text=$('#rateInput').value.trim();
+  const pending=window._pendingRate||0;
+  if(!text&&!pending)return toast(t('t_empty_comment'));
+  const all=getRatings();
+  if(!all[idx])all[idx]={ratings:[],comments:[]};
+  if(pending){all[idx].ratings.push(pending);window._pendingRate=0;toast(t('t_rated'))}
+  if(text){all[idx].comments.push({text,date:new Date().toISOString()});toast(t('t_comment_added'))}
+  saveRatings(all);
+  $('#rateInput').value='';
+  openRateModal(idx);
+  renderRecipes();
+};
+$('#rateClose').onclick=()=>{$('#rateModal').classList.remove('show');currentRateIdx=null};
+
+/* ===== Recipe rendering with real photos ===== */
+function imgUrl(r,idx){
+  return `https://loremflickr.com/400/300/${r.img}?lock=${idx}`;
+}
+function renderRecipes(){
+  const q=$('#search').value.trim();
+  const grid=$('#recipeGrid');const counter=$('#counter');
+  const f=getFavs();
+  const list=recipes.map((r,i)=>({...r,idx:i})).filter(r=>{
+    const oc=activeCat==='all'||CAT_MAP[r.cat]===activeCat;
+    const of=!favOnly||f.includes(r.idx);
+    const hay=(r.name.ar+' '+r.name.en+' '+r.ingredients.join(' ')).toLowerCase();
+    const oq=!q||hay.includes(q.toLowerCase());
+    return oc&&of&&oq});
+  counter.textContent=t('counter',{n:list.length,total:recipes.length});
+  if(!list.length){grid.innerHTML='<div class="empty">'+t('empty_recipes')+'</div>';return}
+  grid.innerHTML=list.map(r=>{
+    const isFav=f.includes(r.idx);
+    const stats=getRecipeStats(r.idx);
+    const url=imgUrl(r,r.idx);
+    return `<div class="card">
+      <button class="star-btn ${isFav?'on':''}" data-fav="${r.idx}">⭐</button>
+      <div class="recipe-img">
+        <img src="${url}" alt="${escapeHtml(nameOf(r))}" loading="lazy"
+             onerror="this.style.display='none'">
+        <span class="emoji">${r.emoji||'🍽️'}</span>
+      </div>
+      <div class="chips"><span class="chip">${catLabel(r.cat)}</span>
+        <span class="chip gold">${t('kcal_tag',{n:r.kcal})}</span>
+        <span class="chip">${t('ingredients_n',{n:r.ingredients.length})}</span></div>
+      <h4>${nameOf(r)}</h4>
+      <div class="rating-row">
+        <span class="rating-stars">${stats.count?renderStarDisplay(stats.avg):'☆☆☆☆☆'}</span>
+        <span class="rating-count" data-rate="${r.idx}">${stats.count?`${stats.avg} (${stats.count})`:t('t_no_ratings')}</span>
+        <span class="rating-count" data-rate="${r.idx}">💬 ${stats.comments.length}</span>
+      </div>
+      <ul class="clean" style="margin-top:8px">${r.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+      <details><summary>${t('how')}</summary>
+        <ol class="steps">${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol></details>
+    </div>`}).join('');
+  grid.querySelectorAll('.star-btn').forEach(b=>b.onclick=()=>toggleFav(Number(b.dataset.fav)));
+  grid.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>openRateModal(Number(b.dataset.rate)));
+}
+$('#search').addEventListener('input',renderRecipes);
+$('#randomBtn').onclick=()=>{
+  const f=getFavs();
+  const pool=recipes.map((r,i)=>({...r,idx:i})).filter(r=>{
+    const oc=activeCat==='all'||CAT_MAP[r.cat]===activeCat;
+    const of=!favOnly||f.includes(r.idx);return oc&&of});
+  if(!pool.length)return toast(t('t_no_recipes'));
+  const r=pool[Math.floor(Math.random()*pool.length)];
+  alert(`${t('t_random_title')}\n\n${nameOf(r)} (${catLabel(r.cat)})\n≈ ${r.kcal} kcal\n\n${t('t_random_ing')}:\n- ${r.ingredients.join('\n- ')}\n\n${t('t_random_how')}:\n${r.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}`)};
+
+/* ================= Planner ================= */
+function getPlanner(){return lsGet(LS.planner,{})}
+function savePlanner(p){lsSet(LS.planner,p)}
+function recipesByCat(catAr){return recipes.map((r,i)=>({...r,idx:i})).filter(r=>r.cat===catAr)}
+function renderPlanner(){
+  const p=getPlanner();const days=DAY_NAMES[LANG],meals=MEAL_LABELS[LANG];
+  let html=`<table><thead><tr><th>${t('day')}</th>${meals.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>`;
+  DAY_KEYS.forEach((day,di)=>{
+    html+=`<tr><td><strong>${days[di]}</strong></td>`;
+    MEAL_KEYS.forEach(meal=>{
+      const cur=p[day]?.[meal]??'';
+      const opts=recipesByCat(meal);
+      html+=`<td><select data-day="${day}" data-meal="${meal}">
+        <option value="">${t('choose')}</option>
+        ${opts.map(r=>`<option value="${r.idx}" ${cur===r.idx?'selected':''}>${nameOf(r)}</option>`).join('')}
+      </select></td>`});
+    html+=`</tr>`});
+  html+=`</tbody></table>`;
+  $('#plannerWrap').innerHTML=html;
+  $$('#plannerWrap select').forEach(sel=>{
+    sel.onchange=e=>{
+      const d=e.target.dataset.day,m=e.target.dataset.meal,v=e.target.value;
+      const p2=getPlanner();if(!p2[d])p2[d]={};
+      if(v==='')delete p2[d][m];else p2[d][m]=Number(v);
+      savePlanner(p2);updateShopping();updatePlanKcal();renderChart();}});
+}
+$('#clearPlannerBtn').onclick=()=>{
+  if(!confirm(LANG==='ar'?'مسح المخطط بالكامل؟':'Clear entire plan?'))return;
+  savePlanner({});renderPlanner();updateShopping();updatePlanKcal();renderChart();toast(t('t_planner_cleared'))};
+$('#goShoppingBtn').onclick=()=>switchTab('shopping');
+
+/* ===== Share planner ===== */
+function encodePlanner(p){try{const j=JSON.stringify(p);const b=new TextEncoder().encode(j);
+  let bin='';b.forEach(x=>bin+=String.fromCharCode(x));
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch{return ''}}
+function decodePlanner(s){try{const b=s.replace(/-/g,'+').replace(/_/g,'/');
+  const bin=atob(b);const bytes=new Uint8Array([...bin].map(c=>c.charCodeAt(0)));
+  return JSON.parse(new TextDecoder().decode(bytes))}catch{return null}}
+$('#shareLinkBtn').onclick=async()=>{
+  const p=getPlanner();
+  if(!Object.keys(p).length)return toast(t('t_planner_empty'));
+  const url=location.origin+location.pathname+'#p='+encodePlanner(p);
+  try{if(navigator.share)await navigator.share({title:t('planner_h'),url});
+    else{await navigator.clipboard.writeText(url);toast(t('t_copied_link'))}}
+  catch{try{await navigator.clipboard.writeText(url);toast(t('t_copied_link'))}
+    catch{toast(t('t_copied_url'))}}};
+(function loadFromHash(){
+  const m=location.hash.match(/#p=(.+)/);if(!m)return;
+  const p=decodePlanner(m[1]);if(!p||typeof p!=='object')return;
+  setTimeout(()=>{if(confirm(t('t_planner_found'))){
+    savePlanner(p);renderPlanner();updateShopping();updatePlanKcal();renderChart();
+    history.replaceState(null,'',location.pathname);toast(t('t_planner_loaded'))}},300);
+})();
+
+/* ===== PDF Export (simple) ===== */
+$('#exportPdfBtn').onclick=async()=>{
+  const p=getPlanner();
+  if(!Object.keys(p).length)return toast(t('t_planner_empty'));
+  toast(t('t_pdf_wait'));
+  const el=document.createElement('div');
+  el.style.cssText='padding:20px;background:#fff;color:#000;font-family:Tahoma,Arial,sans-serif;direction:'+(LANG==='ar'?'rtl':'ltr');
+  let html=`<h1 style="color:#1f6b46;text-align:center">${t('planner_h')}</h1>`;
+  html+=`<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:16px"><thead><tr style="background:#eaf6ee">`;
+  html+=`<th style="padding:8px;border:1px solid #ccc">${t('day')}</th>`;
+  html+=MEAL_LABELS[LANG].map(m=>`<th style="padding:8px;border:1px solid #ccc">${m}</th>`).join('');
+  html+=`</tr></thead><tbody>`;
+  DAY_KEYS.forEach((day,di)=>{
+    html+=`<tr><td style="padding:8px;border:1px solid #ccc"><b>${DAY_NAMES[LANG][di]}</b></td>`;
+    MEAL_KEYS.forEach(meal=>{
+      const idx=p[day]?.[meal];
+      const txt=typeof idx==='number'?nameOf(recipes[idx]):'—';
+      html+=`<td style="padding:8px;border:1px solid #ccc">${txt}</td>`});
+    html+=`</tr>`});
+  html+=`</tbody></table>`;
+  let total=0;
+  DAY_KEYS.forEach(day=>MEAL_KEYS.forEach(m=>{const i=p[day]?.[m];if(typeof i==='number')total+=recipes[i].kcal}));
+  html+=`<p style="text-align:center;color:#1f6b46;font-size:14px;margin-top:16px"><b>${t('plan_kcal_total')}: ≈ ${total} kcal</b></p>`;
+  html+=`<p style="text-align:center;color:#888;font-size:11px;margin-top:24px">${t('footer1')}</p>`;
+  el.innerHTML=html;document.body.appendChild(el);
+  try{await html2pdf().set({margin:10,filename:'taibat-plan-'+Date.now()+'.pdf',
+    image:{type:'jpeg',quality:0.95},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(el).save();
+    toast(t('t_pdf_ok'))}catch(e){toast(t('t_pdf_ok'))}
+  document.body.removeChild(el);
+};
+
+/* ===== Detailed PDF ===== */
+function buildDetailedHtml(plan){
+  const days=DAY_NAMES[LANG],meals=MEAL_LABELS[LANG];
+  let html=`<div style="direction:${LANG==='ar'?'rtl':'ltr'};font-family:Tahoma,Arial,sans-serif;color:#000">
+    <h1 style="color:#1f6b46;text-align:center;border-bottom:3px solid #2f9e63;padding-bottom:10px">${t('planner_h')}</h1>
+    <p style="text-align:center;color:#555;font-size:12px">${t('app_title')}</p>`;
+  let total=0;
+  DAY_KEYS.forEach((day,di)=>{
+    const dayPlan=plan[day]||{};
+    const dayMeals=MEAL_KEYS.filter(m=>typeof dayPlan[m]==='number');
+    if(!dayMeals.length)return;
+    let dayKcal=0;
+    html+=`<div style="page-break-inside:avoid;margin-top:22px">
+      <h2 style="color:#1f6b46;background:#eaf6ee;padding:8px 12px;border-radius:6px;font-size:16px;margin:0 0 10px">${days[di]}</h2>`;
+    MEAL_KEYS.forEach((meal,mi)=>{
+      const idx=dayPlan[meal];
+      if(typeof idx!=='number')return;
+      const r=recipes[idx];dayKcal+=r.kcal;
+      html+=`<div style="border:1px solid #d7e0d6;border-radius:8px;padding:12px;margin-bottom:10px">
+        <div style="font-weight:700;color:#2f9e63;font-size:14px;margin-bottom:6px">${meals[mi]} — ${nameOf(r)} <span style="color:#888;font-weight:400;font-size:12px">(≈ ${r.kcal} kcal)</span></div>
+        <div style="font-size:12px"><b>${t('t_random_ing')}:</b></div>
+        <ul style="margin:4px 0 8px 0;padding-${LANG==='ar'?'right':'left'}:20px;font-size:12px">${r.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <div style="font-size:12px"><b>${t('t_random_how')}:</b></div>
+        <ol style="margin:4px 0 0 0;padding-${LANG==='ar'?'right':'left'}:20px;font-size:12px">${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+      </div>`;
+    });
+    html+=`<p style="text-align:left;font-size:12px;color:#666;margin:6px 0 0 0"><b>${days[di]}: ${dayKcal} kcal</b></p></div>`;
+    total+=dayKcal;
+  });
+  html+=`<div style="margin-top:30px;padding:14px;background:#eaf6ee;border-radius:8px;text-align:center">
+    <div style="font-size:14px;color:#1f6b46"><b>${t('plan_kcal_total')}: ≈ ${total} kcal</b></div></div>
+    <p style="text-align:center;color:#888;font-size:11px;margin-top:20px">${t('footer1')}</p></div>`;
+  return html;
+}
+async function exportDetailed(plan){
+  if(!Object.keys(plan).length)return toast(t('t_planner_empty'));
+  toast(t('t_pdf_wait'));
+  const el=document.createElement('div');
+  el.style.cssText='padding:20px;background:#fff;color:#000';
+  el.innerHTML=buildDetailedHtml(plan);
+  document.body.appendChild(el);
+  try{await html2pdf().set({margin:10,filename:'taibat-detailed-'+Date.now()+'.pdf',
+    image:{type:'jpeg',quality:0.95},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(el).save();
+    toast(t('t_pdf_ok'))}catch(e){toast(t('t_pdf_ok'))}
+  document.body.removeChild(el);
+}
+$('#exportDetailedPdfBtn').onclick=()=>exportDetailed(getPlanner());
+$('#exportSuggestedPdfBtn').onclick=()=>{
+  const p={};
+  suggestedPlan.forEach(row=>{
+    p[DAY_KEYS[row.day]]={'فطور':row.فطور,'غداء':row.غداء,'عشاء':row.عشاء};
+  });
+  exportDetailed(p);
+};
+
+/* ===== Excel Export ===== */
+$('#exportXlsxBtn').onclick=()=>{
+  const p=getPlanner();
+  if(!Object.keys(p).length)return toast(t('t_xlsx_empty'));
+  const rows=[[t('day'),...MEAL_LABELS[LANG],'kcal']];
+  let grand=0;
+  DAY_KEYS.forEach((day,di)=>{
+    const row=[DAY_NAMES[LANG][di]];let dayKcal=0;
+    MEAL_KEYS.forEach(meal=>{
+      const idx=p[day]?.[meal];
+      if(typeof idx==='number'){row.push(nameOf(recipes[idx]));dayKcal+=recipes[idx].kcal}
+      else row.push('—');
+    });
+    row.push(dayKcal);grand+=dayKcal;rows.push(row);
+  });
+  rows.push([]);rows.push(['','','','',t('plan_kcal_total'),grand]);
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:15},{wch:30},{wch:30},{wch:30},{wch:10}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Plan');
+  XLSX.writeFile(wb,'taibat-plan-'+Date.now()+'.xlsx');
+  toast(t('t_xlsx_ok'));
+};
+
+/* ================= Shopping ================= */
+function getUsed(){
+  const p=getPlanner();const u=new Map();
+  DAY_KEYS.forEach(d=>MEAL_KEYS.forEach(m=>{
+    const i=p[d]?.[m];if(typeof i==='number')u.set(i,(u.get(i)||0)+1)}));
+  return u;
+}
+function updateShopping(){
+  const used=getUsed();const el=$('#shoppingList');
+  if(!used.size){el.innerHTML='<div class="empty">'+t('empty_shopping')+'</div>';return}
+  el.innerHTML='<div class="grid">'+[...used].map(([idx,count])=>{
+    const r=recipes[idx];
+    return `<div class="card">
+      <div class="chips"><span class="chip">${catLabel(r.cat)}</span>
+        ${count>1?`<span class="chip gold">×${count}</span>`:''}
+        <span class="chip gold">${t('kcal_tag',{n:r.kcal*count})}</span></div>
+      <h4>${nameOf(r)}</h4>
+      <ul class="clean">${r.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul></div>`}).join('')+'</div>';
+}
+$('#copyShoppingBtn').onclick=async()=>{
+  const used=getUsed();
+  if(!used.size)return toast(t('t_nothing_copy'));
+  let txt='🛒 '+t('shopping_h')+'\n\n';
+  [...used].forEach(([i,c])=>{const r=recipes[i];
+    txt+=`• ${nameOf(r)}${c>1?` (×${c})`:''}\n`;
+    r.ingredients.forEach(x=>txt+=`   - ${x}\n`);txt+='\n'});
+  try{await navigator.clipboard.writeText(txt);toast(t('t_copied'))}
+  catch{toast(t('t_copy_fail'))}};
+$('#printShoppingBtn').onclick=()=>window.print();
+
+/* ================= Chart ================= */
+function renderChart(){
+  const p=getPlanner();
+  const days=DAY_NAMES[LANG];
+  const totals=DAY_KEYS.map(d=>{
+    let s=0;MEAL_KEYS.forEach(m=>{const i=p[d]?.[m];if(typeof i==='number')s+=recipes[i].kcal});
+    return s;
+  });
+  const wrap=$('#chartWrap');
+  if(!totals.some(v=>v>0)){wrap.innerHTML='<div class="empty">'+t('chart_empty')+'</div>';return}
+  const max=Math.max(...totals,1);
+  const total=totals.reduce((a,b)=>a+b,0);
+  const avg=Math.round(total/7);
+  const nonZero=totals.filter(v=>v>0);
+  const maxDay=totals.indexOf(Math.max(...totals));
+  const minDay=nonZero.length?totals.indexOf(Math.min(...nonZero)):-1;
+  const W=700,H=300,padL=40,padR=20,padT=40,padB=50;
+  const chartW=W-padL-padR,chartH=H-padT-padB;
+  const barW=chartW/7*0.6,gap=chartW/7*0.4;
+  const rootStyle=getComputedStyle(document.documentElement);
+  const cBorder=rootStyle.getPropertyValue('--border').trim();
+  const cMuted=rootStyle.getPropertyValue('--muted').trim();
+  const cPrimary=rootStyle.getPropertyValue('--primary').trim();
+  const cPrimaryDark=rootStyle.getPropertyValue('--primary-dark').trim();
+  const cText=rootStyle.getPropertyValue('--text').trim();
+  let svg=`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let i=0;i<=4;i++){
+    const y=padT+chartH-(chartH*i/4);
+    svg+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${cBorder}" stroke-dasharray="3,3"/>`;
+    svg+=`<text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${cMuted}">${Math.round(max*i/4)}</text>`;
+  }
+  totals.forEach((v,i)=>{
+    const x=padL+i*(chartW/7)+gap/2;
+    const h=chartH*(v/max);
+    const y=padT+chartH-h;
+    const color=v===0?cBorder:cPrimary;
+    svg+=`<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="6" fill="${color}"/>`;
+    if(v>0)svg+=`<text x="${x+barW/2}" y="${y-6}" text-anchor="middle" font-size="11" font-weight="700" fill="${cPrimaryDark}">${v}</text>`;
+    svg+=`<text x="${x+barW/2}" y="${H-20}" text-anchor="middle" font-size="12" fill="${cText}">${days[i]}</text>`;
+  });
+  svg+=`</svg>`;
+  let stats=`<div class="stat-row">
+    <div class="stat"><div class="v">${total}</div><div class="l">${t('chart_total')} (kcal)</div></div>
+    <div class="stat"><div class="v">${avg}</div><div class="l">${t('chart_avg')}</div></div>
+    <div class="stat"><div class="v">${totals[maxDay]}</div><div class="l">${t('chart_max')} • ${days[maxDay]}</div></div>`;
+  if(minDay>=0)stats+=`<div class="stat"><div class="v">${totals[minDay]}</div><div class="l">${t('chart_min')} • ${days[minDay]}</div></div>`;
+  stats+=`</div>`;
+  wrap.innerHTML='<div class="chart-wrap">'+svg+'</div>'+stats;
+}
+
+/* ================= Stats PDF Report ================= */
+function statCard(value,label,color){
+  const c=color||'#1f6b46';
+  return `<div style="background:#f6f8f4;border-radius:10px;padding:14px;text-align:center;border:1px solid #e3e8e1">
+    <div style="font-size:17px;font-weight:700;color:${c};line-height:1.2">${value}</div>
+    <div style="font-size:11px;color:#666;margin-top:6px">${label}</div>
+  </div>`;
+}
+async function svgToDataUrl(svgElement){
+  try{
+    if(!svgElement)return '';
+    const rootStyle=getComputedStyle(document.documentElement);
+    const svg=svgElement.cloneNode(true);
+    svg.setAttribute('width','700');
+    svg.setAttribute('height','300');
+    // Inline CSS variables for canvas
+    const styleEl=document.createElement('style');
+    styleEl.textContent=`:root{--border:${rootStyle.getPropertyValue('--border')};--muted:${rootStyle.getPropertyValue('--muted')};--primary:${rootStyle.getPropertyValue('--primary')};--primary-dark:${rootStyle.getPropertyValue('--primary-dark')};--text:${rootStyle.getPropertyValue('--text')}}`;
+    svg.insertBefore(styleEl,svg.firstChild);
+    const data=new XMLSerializer().serializeToString(svg);
+    const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data);
+    return await new Promise((resolve)=>{
+      const img=new Image();
+      img.onload=()=>{
+        try{
+          const canvas=document.createElement('canvas');
+          canvas.width=1400;canvas.height=600;
+          const ctx=canvas.getContext('2d');
+          ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          resolve(canvas.toDataURL('image/png'));
+        }catch(e){resolve('')}
+      };
+      img.onerror=()=>resolve('');
+      img.src=url;
+    });
+  }catch(e){console.error('svgToDataUrl:',e);return ''}
+}
+$('#statsPdfBtn').onclick=async()=>{
+  const p=getPlanner();
+  if(!Object.keys(p).length)return toast(t('t_planner_empty'));
+  toast(t('t_pdf_wait'));
+  const days=DAY_NAMES[LANG];
+  const totals=DAY_KEYS.map(d=>{
+    let s=0;MEAL_KEYS.forEach(m=>{const i=p[d]?.[m];if(typeof i==='number')s+=recipes[i].kcal});
+    return s;
+  });
+  const total=totals.reduce((a,b)=>a+b,0);
+  const avg=Math.round(total/7);
+  const maxDay=totals.indexOf(Math.max(...totals));
+  const nonZero=totals.filter(v=>v>0);
+  const minNonZero=nonZero.length?Math.min(...nonZero):0;
+  const minDay=totals.indexOf(minNonZero);
+  const used=getUsed();
+  const sorted=[...used].sort((a,b)=>b[1]-a[1]);
+  const top3=sorted.slice(0,3);
+  let bf=0,ln=0,dn=0;
+  [...used].forEach(([i,c])=>{const r=recipes[i];
+    if(r.cat==='فطور')bf+=r.kcal*c;
+    else if(r.cat==='غداء')ln+=r.kcal*c;
+    else if(r.cat==='عشاء')dn+=r.kcal*c});
+  const el=document.createElement('div');
+  el.style.cssText='padding:20px;background:#fff;color:#000;font-family:Tahoma,Arial,sans-serif;direction:'+(LANG==='ar'?'rtl':'ltr');
+  let html=`<div style="text-align:center;border-bottom:3px solid #1f6b46;padding-bottom:16px;margin-bottom:20px">
+    <h1 style="color:#1f6b46;margin:0;font-size:22px">${t('stats_title')}</h1>
+    <p style="color:#666;margin:8px 0 0 0;font-size:12px">${t('app_title')} — ${new Date().toLocaleDateString(LANG==='ar'?'ar-EG':'en-US')}</p>
+  </div>`;
+  html+=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px">`;
+  html+=statCard(total+' kcal',LANG==='ar'?'إجمالي الأسبوع':'Weekly total');
+  html+=statCard(avg+' kcal',t('chart_avg'));
+  html+=statCard(totals[maxDay]+' kcal',t('chart_max')+': '+days[maxDay]);
+  if(minDay>=0)html+=statCard(totals[minDay]+' kcal',t('chart_min')+': '+days[minDay]);
+  else html+=statCard('—',t('chart_min'));
+  html+=`</div>`;
+  // Chart
+  const chartSvg=document.querySelector('.chart-svg');
+  if(chartSvg){
+    const dataUrl=await svgToDataUrl(chartSvg);
+    if(dataUrl){
+      html+=`<div style="margin:20px 0;text-align:center">
+        <img src="${dataUrl}" style="width:100%;max-width:680px;border:1px solid #ddd;border-radius:8px"/></div>`;
+    }
+  }
+  // Daily table
+  html+=`<h2 style="color:#1f6b46;font-size:16px;margin-top:24px">${t('stats_daily')}</h2>`;
+  html+=`<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:10px">
+    <thead><tr style="background:#eaf6ee">
+      <th style="padding:8px;border:1px solid #ccc">${t('day')}</th>
+      ${MEAL_LABELS[LANG].map(m=>`<th style="padding:8px;border:1px solid #ccc">${m}</th>`).join('')}
+      <th style="padding:8px;border:1px solid #ccc">kcal</th>
+    </tr></thead><tbody>`;
+  DAY_KEYS.forEach((day,di)=>{
+    const dayPlan=p[day]||{};
+    html+=`<tr><td style="padding:8px;border:1px solid #ccc"><b>${days[di]}</b></td>`;
+    MEAL_KEYS.forEach(meal=>{
+      const idx=dayPlan[meal];
+      const txt=typeof idx==='number'?nameOf(recipes[idx]):'—';
+      html+=`<td style="padding:8px;border:1px solid #ccc">${txt}</td>`});
+    html+=`<td style="padding:8px;border:1px solid #ccc;font-weight:700;color:#1f6b46">${totals[di]}</td></tr>`;
+  });
+  html+=`</tbody></table>`;
+  // Top recipes
+  if(top3.length){
+    html+=`<h2 style="color:#1f6b46;font-size:16px;margin-top:24px">${t('stats_top')}</h2>`;
+    html+=`<ul style="padding-${LANG==='ar'?'right':'left'}:20px;font-size:13px">`;
+    top3.forEach(([idx,count])=>{
+      const r=recipes[idx];
+      html+=`<li style="margin-bottom:6px"><b>${nameOf(r)}</b> — ${count}× <span style="color:#666">(${catLabel(r.cat)})</span></li>`;
+    });
+    html+=`</ul>`;
+  }
+  // Meal distribution
+  html+=`<h2 style="color:#1f6b46;font-size:16px;margin-top:24px">${t('stats_dist')}</h2>`;
+  html+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px">`;
+  html+=statCard(bf+' kcal',t('breakfast'),'#ff9a56');
+  html+=statCard(ln+' kcal',t('lunch'),'#5fb86a');
+  html+=statCard(dn+' kcal',t('dinner'),'#6c8cb5');
+  html+=`</div>`;
+  html+=`<p style="text-align:center;color:#888;font-size:11px;margin-top:30px">${t('footer1')}</p>`;
+  el.innerHTML=html;
+  document.body.appendChild(el);
+  try{
+    await html2pdf().set({margin:10,filename:'taibat-stats-'+Date.now()+'.pdf',
+      image:{type:'jpeg',quality:0.95},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#fff'},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(el).save();
+    toast(t('t_pdf_ok'));
+  }catch(e){toast(t('t_pdf_ok'))}
+  document.body.removeChild(el);
+};
+
+/* ================= Calculator ================= */
+$('#calcBtn').onclick=()=>{
+  const g=$('#cGender').value,a=+$('#cAge').value,w=+$('#cWeight').value,h=+$('#cHeight').value,act=+$('#cActivity').value;
+  if(!a||!w||!h)return toast(LANG==='ar'?'أدخل كل الحقول':'Fill all fields');
+  const bmr=g==='m'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161;
+  const tdee=Math.round(bmr*act);
+  $('#calcValue').textContent=tdee+' kcal';
+  $('#calcNote').textContent=t('calc_note',{bmr:Math.round(bmr)});
+  $('#calcResult').style.display='block';
+};
+function updatePlanKcal(){
+  const used=getUsed();const box=$('#planKcalBox');
+  if(!used.size){box.innerHTML='<p class="sub" style="margin:0">'+t('plan_kcal_empty')+'</p>';return}
+  let total=0,bf=0,ln=0,dn=0;
+  [...used].forEach(([i,c])=>{const r=recipes[i];total+=r.kcal*c;
+    if(r.cat==='فطور')bf+=r.kcal*c;
+    else if(r.cat==='غداء')ln+=r.kcal*c;
+    else if(r.cat==='عشاء')dn+=r.kcal*c});
+  box.innerHTML=`<div class="result-box" style="margin-top:0">
+    <div class="lbl">${t('plan_kcal_total')}</div>
+    <div class="big">≈ ${total} kcal</div>
+    <div class="lbl" style="margin-top:8px">${t('plan_kcal_line',{b:bf,l:ln,d:dn})}</div>
+    <div class="note">${t('plan_kcal_note')}</div></div>`;
+}
+
+/* ================= Tips ================= */
+function renderTips(){
+  $('#tipsGrid').innerHTML=`
+    <div class="card"><h4>${t('tip1_t')}</h4><ul class="clean">
+      <li>${t('tip1_1')}</li><li>${t('tip1_2')}</li>
+      <li>${t('tip1_3')}</li><li>${t('tip1_4')}</li></ul></div>
+    <div class="card"><h4>${t('tip2_t')}</h4><ul class="no">
+      <li>${t('tip2_1')}</li><li>${t('tip2_2')}</li>
+      <li>${t('tip2_3')}</li><li>${t('tip2_4')}</li><li>${t('tip2_5')}</li></ul></div>
+    <div class="card"><h4>${t('tip3_t')}</h4><ul class="clean">
+      <li>${t('tip3_1')}</li><li>${t('tip3_2')}</li><li>${t('tip3_3')}</li></ul></div>`;
+}
+
+/* ================= Share / Print ================= */
+$('#shareBtn').onclick=async()=>{
+  const d={title:t('app_title'),text:t('app_sub'),url:location.href};
+  if(navigator.share){try{await navigator.share(d)}catch{}}
+  else{try{await navigator.clipboard.writeText(location.href);toast(t('t_copied_link'))}
+    catch{toast(t('t_copied_url'))}}};
+$('#printBtn').onclick=()=>window.print();
+
+/* ================= Notifications ================= */
+function getNotifCfg(){return lsGet(LS.notif,{enabled:false,time:'08:00'})}
+function saveNotifCfg(c){lsSet(LS.notif,c)}
+function refreshNotifIcon(){$('#notifBtn').classList.toggle('on',getNotifCfg().enabled)}
+function updateNotifDot(){const b=$('#notifBtn');const c=getNotifCfg();
+  b.innerHTML='🔔'+(c.enabled?'<span class="dot"></span>':'')}
+$('#notifBtn').onclick=()=>{$('#notifTime').value=getNotifCfg().time;$('#notifModal').classList.add('show')};
+$('#notifCloseBtn').onclick=()=>$('#notifModal').classList.remove('show');
+$('#notifTestBtn').onclick=async()=>{
+  if(!('Notification' in window))return toast(t('t_notif_unsupported'));
+  if(Notification.permission==='default')await Notification.requestPermission();
+  if(Notification.permission!=='granted')return toast(t('t_notif_denied'));
+  new Notification('🥗 '+t('app_title'),{body:t('t_notif_test')});
+  toast(t('t_notif_test'))};
+$('#notifOffBtn').onclick=()=>{const c=getNotifCfg();c.enabled=false;saveNotifCfg(c);
+  refreshNotifIcon();updateNotifDot();$('#notifModal').classList.remove('show');toast(t('t_notif_off'))};
+$('#notifSaveBtn').onclick=async()=>{
+  if(!('Notification' in window))return toast(t('t_notif_unsupported'));
+  if(Notification.permission==='default')await Notification.requestPermission();
+  if(Notification.permission!=='granted')return toast(t('t_notif_denied'));
+  const c={enabled:true,time:$('#notifTime').value||'08:00',lastDate:''};
+  saveNotifCfg(c);refreshNotifIcon();updateNotifDot();
+  $('#notifModal').classList.remove('show');
+  toast(t('t_notif_on',{time:c.time}))};
+setInterval(()=>{
+  const c=getNotifCfg();
+  if(!c.enabled||Notification.permission!=='granted')return;
+  const now=new Date();
+  const hh=String(now.getHours()).padStart(2,'0');
+  const mm=String(now.getMinutes()).padStart(2,'0');
+  const today=now.toDateString();
+  if(hh+':'+mm===c.time&&c.lastDate!==today){
+    c.lastDate=today;saveNotifCfg(c);
+    new Notification('🥗 '+t('app_title'),{body:t('t_notif_body')});
+  }
+},30000);
+
+/* ================= SW Registration ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      console.log('SW registered:',reg.scope);
+      toast(t('t_sw_ok'));
+    }).catch(e=>console.warn('SW failed:',e));
+  });
+}
+
+/* ================= Init ================= */
+renderTabs();applyLang();
+</script>
+</body>
+</html>
